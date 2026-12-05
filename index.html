@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
+<script>
+  // Theme: a saved manual choice wins; otherwise follow the device setting.
+  (function(){
+    var saved = null;
+    try{ saved = localStorage.getItem('portfolio-theme'); }catch(e){}
+    var dark = saved ? (saved === 'dark')
+      : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  })();
+</script>
 <link rel="icon" href="data:," />
 <title>Jamiah McQuiller — Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -362,6 +372,40 @@
     .contact-sec{margin-left:11px;margin-right:11px}
     footer{padding:9px 11px 14px}
   }
+  html[data-theme="light"]{color-scheme:light}
+  /* ---------- dark theme: same layout, dark paper, ivory ink ---------- */
+  html[data-theme="dark"]{
+    --paper:#121211;
+    --ink:#f4f1ea;
+    --ink-soft:#dcd8cf;
+    --gray:#aaa69c;
+    --gray-light:#8f8b82;
+    --rule:#f4f1ea;
+    --hair:#3d3c39;
+    --hair-soft:#2b2a27;
+    color-scheme:dark;
+  }
+  html[data-theme="dark"],html[data-theme="dark"] body,html[data-theme="dark"] .frame{background:#121211}
+  html[data-theme="dark"] .search-bar{background:#121211}
+  html[data-theme="dark"] .deck,
+  html[data-theme="dark"] .story .teaser,
+  html[data-theme="dark"] .sr-snip,
+  html[data-theme="dark"] .search-empty,
+  html[data-theme="dark"] .current-issue p{color:#b3afa4}
+  html[data-theme="dark"] .news-grid p,
+  html[data-theme="dark"] .about p,
+  html[data-theme="dark"] .contact-note,
+  html[data-theme="dark"] .side-index li{color:#cfccc2}
+  html[data-theme="dark"] .index-title small{color:#aaa69c}
+  html[data-theme="dark"] .story-media{background:#1d1c1a}
+  /* the black-ink signature inverts to ivory so it stays legible */
+  html[data-theme="dark"] .masthead-img{filter:invert(1) drop-shadow(0 0 8px rgba(0,0,0,.35)) drop-shadow(0 0 24px rgba(0,0,0,.22)) drop-shadow(0 0 52px rgba(0,0,0,.12))}
+  html[data-theme="dark"] .footer-logo{mix-blend-mode:screen;filter:invert(1)}
+  /* the Offline Theory block lifts off the dark page with a lighter panel and a hairline edge */
+  html[data-theme="dark"] .black-block{background:#26251f;border:1px solid #4a4841}
+  html[data-theme="dark"] .black-block p{color:#d6d2c8}
+  html[data-theme="dark"] .resume-download-btn{background:var(--ink);color:#121211;border-color:var(--ink)}
+  html[data-theme="dark"] .resume-download-btn:hover{background:transparent;color:var(--ink)}
   @media(prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important} }
 </style>
 </head>
@@ -375,6 +419,7 @@
     <a href="https://www.linkedin.com/in/jamiahmcquiller/" target="_blank" rel="noopener">LinkedIn</a>
     <a href="#contact">Contact</a>
     <button type="button" id="searchToggle" aria-expanded="false" aria-controls="searchBar">Search</button>
+    <button type="button" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode">Dark</button>
   </div>
 
   <div class="search-bar" id="searchBar" hidden>
@@ -780,6 +825,38 @@
       if(ev.key === 'Escape' && !bar.hidden) closeSearch();
     });
   }
+})();
+</script>
+<script>
+(function(){
+  // Theme toggle: manual choice overrides the device default and is remembered.
+  var btn = document.getElementById('themeToggle');
+  if(!btn) return;
+  var root = document.documentElement;
+  function sync(){
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.textContent = dark ? 'Light' : 'Dark';
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  btn.addEventListener('click', function(){
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try{ localStorage.setItem('portfolio-theme', next); }catch(e){}
+    sync();
+  });
+  // With no saved choice, keep following the device if its setting changes.
+  if(window.matchMedia){
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onChange = function(e){
+      var saved = null;
+      try{ saved = localStorage.getItem('portfolio-theme'); }catch(err){}
+      if(!saved){ root.setAttribute('data-theme', e.matches ? 'dark' : 'light'); sync(); }
+    };
+    if(mq.addEventListener) mq.addEventListener('change', onChange);
+    else if(mq.addListener) mq.addListener(onChange);
+  }
+  sync();
 })();
 </script>
 <script>
